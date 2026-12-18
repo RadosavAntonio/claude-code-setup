@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { ensureDir, readText, readJson, sameContent, backup } = require('./util');
 const { compose, merge } = require('./settings');
-const { upsertBlock, MD } = require('./block');
+const { upsertBlock, coversLines, MD } = require('./block');
 
 const included = (entry, selected, os) => {
   if (!entry || entry.skip) return false;
@@ -77,6 +77,12 @@ function installClaudeMd({ src, dest, mirror, dryRun, note }) {
   const rel = 'CLAUDE.md';
   const shipped = readText(src);
   const existing = readText(dest);
+  // If the user's own file already holds the rules (nearly line for line, as on
+  // the machine the setup came from), adding our block would only duplicate them.
+  if (!mirror && existing && !existing.includes(MD.start) && coversLines(existing, shipped, { threshold: 0.9 })) {
+    note('unchanged', rel, 'your CLAUDE.md already has these rules');
+    return;
+  }
   // Always inside the managed block, so a later normal run replaces it
   // instead of appending a second copy. Mirror drops the user's own text.
   const next = upsertBlock(mirror ? '' : existing, shipped, MD);

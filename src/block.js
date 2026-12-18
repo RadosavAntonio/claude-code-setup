@@ -18,4 +18,13 @@ function upsertBlock(text, body, markers) {
   return `${current}${sep}${block}\n`;
 }
 
-module.exports = { SH, MD, upsertBlock };
+// True when the user's own text already holds the wanted lines, so adding our
+// block would only duplicate them. Lines are compared after trimming.
+function coversLines(text, wanted, { threshold = 1, ignoreComments = false } = {}) {
+  const have = new Set((text || '').split('\n').map((l) => l.trim()).filter(Boolean));
+  const lines = wanted.split('\n').map((l) => l.trim()).filter((l) => l && !(ignoreComments && l.startsWith('#')));
+  if (lines.length === 0) return true;
+  return lines.filter((l) => have.has(l)).length / lines.length >= threshold;
+}
+
+module.exports = { SH, MD, upsertBlock, coversLines };

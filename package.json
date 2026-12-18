@@ -1,6 +1,6 @@
 {
   "name": "@antonior/claude-code-setup",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Guided installer for a careful, cost aware Claude Code setup: pick mobile, video and trading and get hooks, skills, agents, MCP servers and every tool they need. Free and open source.",
   "bin": {
     "claude-code-setup": "bin/install.js"

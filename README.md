@@ -272,7 +272,7 @@ After a run, `npx @antonior/claude-code-setup --doctor` gives a tick or a cross 
 
 - Adds files under `~/.claude/` (hooks, commands, agents, skills, statusline).
 - Merges into `~/.claude/settings.json`: adds permissions, hooks and plugins. It never removes or overrides anything you already have, and it keeps a plugin you have turned off turned off.
-- Adds a marked block to `~/.claude/CLAUDE.md` (your own text stays) and to your shell config (`# >>> claude-code-setup >>>`). Only text between the markers is ever touched.
+- Adds a marked block to `~/.claude/CLAUDE.md` (your own text stays) and to your shell config (`# >>> claude-code-setup >>>`). Only text between the markers is ever touched. If your `CLAUDE.md` already holds the rules (90% or more of the lines), or your shell config already has the exact lines, nothing is added, so nothing is duplicated.
 - Registers MCP servers with the official `claude mcp add-json` command, user scope.
 - Installs software through Homebrew and the official installers. It prints any `sudo` command before running it and asks first.
 - Saves a small state file, `~/.claude/.claude-code-setup.json`: version, OS, chosen profiles and step results. **No keys, ever.**
@@ -328,7 +328,7 @@ Exit code is `0` when everything chosen is working, `1` when something still nee
 | **Linux and WSL** | Best effort. Basics, video, trading and Android are available. iOS and Xcode are not. Uses Homebrew on Linux. |
 | **Windows (native)** | Not supported, because the hooks are bash. Use WSL. |
 
-The test suite (92 tests) covers the wizard, the settings merge, every step against a simulated machine, and the safety gates. A real first time install of the larger downloads (Xcode, the Android SDK, whisper models) depends on your network and Apple or Google accounts, so it is the part most worth watching the first time. If something fails, the health check prints the exact command to fix it, and re running skips what is already done. Please [open an issue](https://github.com/RadosavAntonio/claude-code-setup/issues) if you hit one.
+The test suite (96 tests) covers the wizard, the settings merge, every step against a simulated machine, and the safety gates. A real first time install of the larger downloads (Xcode, the Android SDK, whisper models) depends on your network and Apple or Google accounts, so it is the part most worth watching the first time. If something fails, the health check prints the exact command to fix it, and re running skips what is already done. Please [open an issue](https://github.com/RadosavAntonio/claude-code-setup/issues) if you hit one.
 
 ---
 
@@ -362,7 +362,7 @@ There is no uninstall command yet, and it never deletes your own files. By hand:
 
 ```sh
 git clone https://github.com/RadosavAntonio/claude-code-setup && cd claude-code-setup
-npm test                    # 92 tests, no dependencies
+npm test                    # 96 tests, no dependencies
 npm run check:manifest      # every shipped file is tagged; settings and MCPs covered
 npm run check:mcp           # (maintainer) every MCP registered locally is installed by the package
 node bin/install.js --dry-run --profile=all

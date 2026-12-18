@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { formulaStep, mcpStep } = require('./helpers');
 const { installFiles, included } = require('../files');
-const { SH, upsertBlock } = require('../block');
+const { SH, upsertBlock, coversLines } = require('../block');
 const { buildShellBlock } = require('../shellblock');
 const { readText, backup } = require('../util');
 
@@ -158,6 +158,25 @@ const transcriptSearch = mcpStep({
   build: (ctx) => ({ type: 'stdio', command: 'python3', args: [path.join(ctx.claudeDir, 'transcript-search', 'rag_lite.py'), 'serve'], env: {} }),
 });
 
+// Everything the shell block depends on, shared by install and verify.
+function shellInputs(ctx) {
+  const brewPath = brewShellenvPath(ctx);
+  const brewShellenv = brewPath && ctx.profiles.has('base') ? brewPath : null;
+  const hasAndroid = ctx.has('android') || Boolean(ctx.prior && (ctx.prior.profiles || []).includes('android'));
+  const javaHome = hasAndroid ? (ctx.results.javaHome || null) : null;
+  const androidHome = hasAndroid ? (ctx.results.androidHome || ctx.dir(ctx.os === 'macos' ? 'Library/Android/sdk' : 'Android/Sdk')) : null;
+  // Re runs add to what is already there: a later "add Trading" must not drop
+  // the Android or GitHub lines from an earlier run.
+  const profiles = new Set([...ctx.profiles, ...((ctx.prior && ctx.prior.profiles) || [])]);
+  // Carry over harmless extras (the cr launcher) but never bypass: only this
+  // run's explicit answer can turn the permission prompts off.
+  const extras = new Set([...ctx.extras, ...((ctx.prior && ctx.prior.extras) || []).filter((e) => e !== 'bypass')]);
+  if (ctx.bypassBlocked) extras.delete('bypass');
+  const droppedBypass = Boolean(ctx.prior && (ctx.prior.extras || []).includes('bypass') && !extras.has('bypass'));
+  const build = () => buildShellBlock({ brewShellenv, profiles, extras, javaHome, androidHome });
+  return { build, droppedBypass };
+}
+
 const shellBlock = {
   id: 'shell-block',
   title: 'Shell setup (managed block in your shell rc file)',
@@ -170,25 +189,13 @@ const shellBlock = {
   sizeMB: 0,
   detect: () => false,
   async install(ctx) {
-    const brewPath = brewShellenvPath(ctx);
-    const brewShellenv = brewPath && ctx.profiles.has('base') ? brewPath : null;
-    const hasAndroid = ctx.has('android') || Boolean(ctx.prior && (ctx.prior.profiles || []).includes('android'));
-    const javaHome = hasAndroid ? (ctx.results.javaHome || null) : null;
-    const androidHome = hasAndroid ? (ctx.results.androidHome || ctx.dir(ctx.os === 'macos' ? 'Library/Android/sdk' : 'Android/Sdk')) : null;
-    // Re runs add to what is already there: a later "add Trading" must not drop
-    // the Android or GitHub lines from an earlier run.
-    const profiles = new Set([...ctx.profiles, ...((ctx.prior && ctx.prior.profiles) || [])]);
-    // Carry over harmless extras (the cr launcher) but never bypass: only this
-    // run's explicit answer can turn the permission prompts off.
-    const extras = new Set([...ctx.extras, ...((ctx.prior && ctx.prior.extras) || []).filter((e) => e !== 'bypass')]);
-    if (ctx.bypassBlocked) extras.delete('bypass');
-    const droppedBypass = Boolean(ctx.prior && (ctx.prior.extras || []).includes('bypass') && !extras.has('bypass'));
+    const { build, droppedBypass } = shellInputs(ctx);
     const wasOn = () => {
       if (!droppedBypass) return;
       ctx.ui.warn('Skipping permission prompts is now off: the alias was removed from your shell config. Pass --bypass to turn it back on.');
       ctx.ui.warn('The "skipDangerousModePermissionPrompt" setting in ~/.claude/settings.json is left as it is. Remove it by hand if you no longer want it.');
     };
-    let body = buildShellBlock({ brewShellenv, profiles, extras, javaHome, androidHome });
+    let body = build();
     if (body.trim().length === 0) {
       // Nothing to add, but an older run may have left a block behind: empty it.
       const old = ctx.rcFile ? readText(ctx.rcFile) : null;
@@ -202,6 +209,11 @@ const shellBlock = {
       return { ok: true, note: 'printed for you to add' };
     }
     const existing = readText(ctx.rcFile);
+    // Already set up by hand (as on the machine this came from): adding our block
+    // would only duplicate those lines.
+    if (existing && !existing.includes(SH.start) && coversLines(existing, body, { ignoreComments: true })) {
+      return { ok: true, note: `your ${path.basename(ctx.rcFile)} already has these lines` };
+    }
     const next = upsertBlock(existing, body, SH);
     if (existing === next) return { ok: true, note: 'already current' };
     if (ctx.dryRun) return { ok: true, note: `would update ${ctx.rcFile}` };
@@ -214,8 +226,10 @@ const shellBlock = {
   async verify(ctx) {
     if (!ctx.rcFile) return { ok: true, detail: 'manual' };
     const text = readText(ctx.rcFile) || '';
-    const ok = ctx.dryRun || text.includes(SH.start);
-    return { ok, detail: ok ? `block present in ${path.basename(ctx.rcFile)}` : 'block missing', fix: 'npx @antonior/claude-code-setup --only=shell-block' };
+    const body = shellInputs(ctx).build();
+    const has = text.includes(SH.start);
+    const ok = ctx.dryRun || has || coversLines(text, body, { ignoreComments: true });
+    return { ok, detail: ok ? (has ? `block present in ${path.basename(ctx.rcFile)}` : `lines already in ${path.basename(ctx.rcFile)}`) : 'block missing', fix: 'npx @antonior/claude-code-setup --only=shell-block' };
   },
 };
 

@@ -153,3 +153,24 @@ test('shell block: only what the profiles need, bypass only when chosen', () => 
   assert.match(both, /alias claude="claude --dangerously-skip-permissions"/);
   assert.match(both, /claude --dangerously-skip-permissions --remote-control/);
 });
+
+test('CLAUDE.md: rules the user already has are not added a second time', () => {
+  const home = tmpHome();
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  const shipped = fs.readFileSync(path.join(ROOT, 'files/CLAUDE.md'), 'utf8');
+  // The user's own copy: same rules, plus one extra line of their own.
+  fs.writeFileSync(path.join(home, '.claude/CLAUDE.md'), `${shipped}\n- Something only I need.\n`);
+  const before = read(home, 'CLAUDE.md');
+  install(home);
+  assert.equal(read(home, 'CLAUDE.md'), before, 'file untouched');
+  assert.ok(!read(home, 'CLAUDE.md').includes(MD.start), 'no block added');
+});
+
+test('CLAUDE.md: a file with other content still gets the block', () => {
+  const home = tmpHome();
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude/CLAUDE.md'), '# My own rules\nBe kind.\n');
+  install(home);
+  assert.ok(read(home, 'CLAUDE.md').includes(MD.start));
+  assert.match(read(home, 'CLAUDE.md'), /Be kind/);
+});

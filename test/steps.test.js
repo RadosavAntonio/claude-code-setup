@@ -420,3 +420,33 @@ test('shell block: dropping the last line empties an old block, and bypass off i
   assert.match(second.ui.text(), /now off: the alias was removed/);
   assert.match(second.ui.text(), /skipDangerousModePermissionPrompt.*left as it is/);
 });
+
+test('shell block: lines the user already has by hand are not added a second time', async () => {
+  const home = tmpHome();
+  const step = ALL.find((s) => s.id === 'shell-block');
+  const probe = makeCtx({ profiles: ['mobile'], home, handler: machine() });
+  // First run in an empty home to learn exactly which lines the step wants.
+  await step.install(probe.ctx);
+  const block = fs.readFileSync(path.join(home, '.zshrc'), 'utf8');
+  const own = block.split('\n').filter((l) => l && !l.startsWith('# >>>') && !l.startsWith('# <<<')).join('\n') + '\n';
+
+  const home2 = tmpHome();
+  fs.writeFileSync(path.join(home2, '.zshrc'), `# my own config\n${own}`);
+  const before = fs.readFileSync(path.join(home2, '.zshrc'), 'utf8');
+  const again = makeCtx({ profiles: ['mobile'], home: home2, handler: machine() });
+  const res = await step.install(again.ctx);
+  assert.match(res.note, /already has these lines/);
+  assert.equal(fs.readFileSync(path.join(home2, '.zshrc'), 'utf8'), before, 'rc file untouched');
+  assert.equal((await step.verify(again.ctx)).ok, true, 'doctor is satisfied too');
+});
+
+test('shell block: a config that lacks the lines still gets the block', async () => {
+  const home = tmpHome();
+  fs.writeFileSync(path.join(home, '.zshrc'), 'export FOO=1\n');
+  const { ctx } = makeCtx({ profiles: ['mobile'], home, handler: machine() });
+  const step = ALL.find((s) => s.id === 'shell-block');
+  await step.install(ctx);
+  const text = fs.readFileSync(path.join(home, '.zshrc'), 'utf8');
+  assert.match(text, />>> claude-code-setup >>>/);
+  assert.match(text, /export FOO=1/);
+});
