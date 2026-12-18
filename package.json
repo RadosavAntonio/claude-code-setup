@@ -1,0 +1,60 @@
+{
+  "name": "@antonior/claude-code-setup",
+  "version": "3.0.1",
+  "description": "Guided installer for a careful, cost aware Claude Code setup: pick mobile, video and trading and get hooks, skills, agents, MCP servers and every tool they need. Free and open source.",
+  "bin": {
+    "claude-code-setup": "bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "files/",
+    "manifest.json",
+    "!files/settings.local.json",
+    "!files/commands/updateClaudeNpm.md"
+  ],
+  "keywords": [
+    "alpaca",
+    "android",
+    "anthropic",
+    "claude",
+    "claude-code",
+    "config",
+    "context7",
+    "dotfiles",
+    "hooks",
+    "installer",
+    "ios",
+    "mcp",
+    "react-native",
+    "setup",
+    "trading",
+    "video",
+    "wizard",
+    "xcode"
+  ],
+  "author": "Antonio Radosav",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RadosavAntonio/claude-code-setup.git"
+  },
+  "homepage": "https://github.com/RadosavAntonio/claude-code-setup#readme",
+  "bugs": {
+    "url": "https://github.com/RadosavAntonio/claude-code-setup/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "postinstall": "node bin/install.js --postinstall",
+    "test": "node --test test/*.test.js",
+    "check:manifest": "node scripts/check-manifest.js",
+    "check:mcp": "node scripts/check-mcp-parity.js",
+    "prepublishOnly": "npm test && npm run check:manifest"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ]
+}

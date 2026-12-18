@@ -1,0 +1,480 @@
+{
+  "schema": 1,
+  "profiles": {
+    "base": "Basics (always installed)",
+    "mobile": "Mobile engineering, shared layer (GitHub, plugins, Context7)",
+    "rn": "React Native",
+    "ios": "iOS native (Xcode)",
+    "android": "Android native",
+    "video": "Video understanding",
+    "trading": "Trading (Alpaca paper trading, market analytics)",
+    "bypass": "Opt in: skip Claude Code permission prompts"
+  },
+  "files": {
+    "CLAUDE.md": {
+      "mode": "block",
+      "profiles": [
+        "base"
+      ]
+    },
+    "settings.json": {
+      "mode": "settings",
+      "profiles": [
+        "base"
+      ]
+    },
+    "statusline.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "agents/Explore.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "agents/Plan.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "agents/statusline-setup.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "agents/reviewer.md": {
+      "profiles": [
+        "rn"
+      ]
+    },
+    "agents/rn-debugger.md": {
+      "profiles": [
+        "rn"
+      ]
+    },
+    "agents/test-writer.md": {
+      "profiles": [
+        "rn"
+      ]
+    },
+    "commands/scan-secrets.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "commands/check-dep.md": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "commands/fix-ci.md": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "commands/pr-desc.md": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "commands/rn-clean.md": {
+      "profiles": [
+        "rn"
+      ]
+    },
+    "hooks/caveman-activate.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "hooks/destructive-git-guard.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "hooks/scan-secrets.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "hooks/precompact-state.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "hooks/session-context.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "hooks/notify-sound.sh": {
+      "profiles": [
+        "base"
+      ],
+      "os": [
+        "macos"
+      ]
+    },
+    "hooks/check-dep.sh": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "hooks/eslint-fix.sh": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "hooks/stop-verify.sh": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "hooks/protect-files.sh": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "skills/caveman/SKILL.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "skills/debug/SKILL.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "skills/mute/SKILL.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "skills/unmute/SKILL.md": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "transcript-search/rag_lite.py": {
+      "profiles": [
+        "base"
+      ]
+    }
+  },
+  "settings": {
+    "scalars": {
+      "cleanupPeriodDays": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "statusLine": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "skipDangerousModePermissionPrompt": {
+        "profiles": [
+          "bypass"
+        ]
+      },
+      "model": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "modelSettings": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "advisorModel": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "effortLevel": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "theme": {
+        "profiles": [
+          "base"
+        ]
+      },
+      "autoCompactEnabled": {
+        "personal": true
+      },
+      "agentPushNotifEnabled": {
+        "personal": true
+      }
+    },
+    "allow": [
+      {
+        "prefix": "Bash(git ",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(rg:",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(which:",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(file:",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(jq:",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(sw_vers:",
+        "profiles": [
+          "base"
+        ],
+        "os": [
+          "macos"
+        ]
+      },
+      {
+        "prefix": "Bash(date)",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(npm view:",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(npm ls:",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "prefix": "Bash(gh ",
+        "profiles": [
+          "mobile"
+        ]
+      },
+      {
+        "prefix": "Bash(yarn:",
+        "profiles": [
+          "rn"
+        ]
+      },
+      {
+        "prefix": "Bash(jest:",
+        "profiles": [
+          "rn"
+        ]
+      },
+      {
+        "prefix": "Bash(tsc:",
+        "profiles": [
+          "rn"
+        ]
+      },
+      {
+        "prefix": "Bash(pod:",
+        "profiles": [
+          "ios"
+        ]
+      },
+      {
+        "prefix": "Bash(xcrun:",
+        "profiles": [
+          "ios"
+        ]
+      },
+      {
+        "prefix": "Bash(xcodebuild:",
+        "profiles": [
+          "ios"
+        ]
+      },
+      {
+        "prefix": "Bash(adb:",
+        "profiles": [
+          "android"
+        ]
+      }
+    ],
+    "deny": [
+      {
+        "prefix": "",
+        "profiles": [
+          "base"
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "match": "caveman-activate.sh",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "match": "session-context.sh",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "match": "destructive-git-guard.sh",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "match": "scan-secrets.sh",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "match": "precompact-state.sh",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "match": "notify-sound.sh",
+        "profiles": [
+          "base"
+        ],
+        "os": [
+          "macos"
+        ]
+      },
+      {
+        "match": "check-dep.sh",
+        "profiles": [
+          "mobile"
+        ]
+      },
+      {
+        "match": "protect-files.sh",
+        "profiles": [
+          "base"
+        ]
+      },
+      {
+        "match": "eslint-fix.sh",
+        "profiles": [
+          "mobile"
+        ]
+      },
+      {
+        "match": "stop-verify.sh",
+        "profiles": [
+          "mobile"
+        ]
+      },
+      {
+        "match": "is_video",
+        "profiles": [
+          "video"
+        ]
+      }
+    ],
+    "plugins": {
+      "commit-commands@claude-plugins-official": {
+        "profiles": [
+          "mobile"
+        ]
+      },
+      "pr-review-toolkit@claude-plugins-official": {
+        "profiles": [
+          "mobile"
+        ]
+      },
+      "hookify@claude-plugins-official": {
+        "profiles": [
+          "mobile"
+        ]
+      },
+      "security-guidance@claude-plugins-official": {
+        "profiles": [
+          "mobile"
+        ]
+      },
+      "github@claude-plugins-official": {
+        "profiles": [
+          "mobile"
+        ]
+      },
+      "typescript-lsp@claude-plugins-official": {
+        "profiles": [
+          "rn"
+        ]
+      },
+      "swift-lsp@claude-plugins-official": {
+        "profiles": [
+          "ios"
+        ]
+      },
+      "clangd-lsp@claude-plugins-official": {
+        "profiles": [
+          "ios"
+        ]
+      }
+    }
+  },
+  "mcp": {
+    "transcript-search": {
+      "profiles": [
+        "base"
+      ]
+    },
+    "context7": {
+      "profiles": [
+        "mobile"
+      ]
+    },
+    "XcodeBuildMCP": {
+      "profiles": [
+        "ios"
+      ]
+    },
+    "android": {
+      "profiles": [
+        "android"
+      ]
+    },
+    "claude-video-vision": {
+      "profiles": [
+        "video"
+      ]
+    },
+    "alpaca": {
+      "profiles": [
+        "trading"
+      ]
+    },
+    "maverick": {
+      "profiles": [
+        "trading"
+      ]
+    }
+  }
+}
